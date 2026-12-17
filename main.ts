@@ -16,39 +16,39 @@ const LAMPORTS = 1e9;
 const CURVE_FEE = 0.0125; // protocol + creator, approx
 const P = {
   window: 45, // slots of tape scored for entry
-  minNetSol: 0.9, // net buy SOL inside the window
+  minNetSol: 1.1, // net buy SOL inside the window
   minBuys: 4,
-  minBuyers: 3,
-  minPriceUp: 0.03,
-  maxPriceUp: 1.3,
-  accel: 0.8, // newer-half net >= accel * older-half net (when older > 0)
-  nearHigh: 0.92,
-  maxBuyerShare: 0.6,
-  minRqSol: 2.0,
-  maxRqSol: 80,
-  minAge: 150, // slots since create; fresh curves are mostly bundled dumps
-  stakeSol: 2.4, // total per position
-  initialSol: 0.18,
-  addSol: 0.35,
-  addStep: 0.012, // price must be this far above last buy decision price
+  minBuyers: 4,
+  minPriceUp: 0.04,
+  maxPriceUp: 1.1,
+  accel: 0.9, // newer-half net >= accel * older-half net (when older > 0)
+  nearHigh: 0.93,
+  maxBuyerShare: 0.55,
+  minRqSol: 2.5,
+  maxRqSol: 70,
+  minAge: 220, // slots since create; fresh curves are mostly bundled dumps
+  stakeSol: 1.7, // total per position
+  initialSol: 0.12,
+  addSol: 0.28,
+  addStep: 0.015, // price must be this far above last buy decision price
   minBuySol: 0.012,
   buySlipBps: 1400,
-  stopLoss: 0.15,
-  trailArm: 0.1,
-  trail: 0.09,
+  stopLoss: 0.13,
+  trailArm: 0.12,
+  trail: 0.11,
   partialAt: 0.35, // bank half the position here, once
-  takeProfit: 0.9, // bank a strong runner outright; slots recycle
+  takeProfit: 0.6, // bank a strong runner outright; slots recycle
   fadeWindow: 18,
-  fadeNetSol: 0.7,
-  maxHold: 600, // slots (~4 min); longer only while well up
-  holdIfUp: 0.18,
-  cooldown: 80,
-  maxEntries: 4,
-  maxExposureSol: 8.5,
-  targetFills: 420,
-  targetCoins: 40,
+  fadeNetSol: 0.9,
+  maxHold: 750, // slots (~4 min); longer only while well up
+  holdIfUp: 0.25,
+  cooldown: 120,
+  maxEntries: 3,
+  maxExposureSol: 7.2,
+  targetFills: 270,
+  targetCoins: 32,
   paceSecs: 4 * 3600,
-  probeSol: 0.025,
+  probeSol: 0.02,
 };
 
 interface Trade { slot: number; buy: boolean; sol: number; user: string; price: number }
