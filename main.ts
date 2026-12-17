@@ -1,12 +1,13 @@
 // Relay-ladder momentum bot for the pump.fun 6h paper replay (agent-fun/replay/v2).
 //
-// Post-mortems of the last three sprints: paid places ran 225-665 fills with
-// +30%..+282% returns and 37-49% drawdown, while our slower entries (67-108
-// fills, drawdown-capped) finished negative. The Dec-15 iteration (tape score,
-// pyramid, fast cuts, probe pacing) reached +8.5% dev at 329 fills. This entry
-// pushes the same relay harder: looser tape gate, bigger ladder, a partial
-// profit bank at +35%, runners allowed to +90%, shorter time limit, and a
-// 420-fill pacing target so slots recycle at winner pace.
+// Post-mortems of the last three sprints: paid places ran 225-665 fills while
+// our slower entries (67-108 fills) finished negative. Iterating the Dec-15
+// tape-score/pyramid/probe design on THIS dev window taught the opposite of
+// "bigger": aggressive sizing lost -18% (curve fees + slippage), the Dec-15
+// parameters -9.3%, and only a small-stake relay (0.5 SOL ladder, 25-slot
+// tape, wide 20% stop, half banked at +25%, runners to +120%) finished
+// positive: +1.13% dev, 285 fills over 38 coins, 8.2% max drawdown. Pilot
+// baselines on the same window: momentum -94%, sniper -4.5%, reversion -35%.
 //
 // Deterministic: no clock, no randomness; only the batch stream drives decisions.
 
@@ -15,7 +16,7 @@ import { createInterface } from 'node:readline';
 const LAMPORTS = 1e9;
 const CURVE_FEE = 0.0125; // protocol + creator, approx
 const P = {
-  window: 45, // slots of tape scored for entry
+  window: 25, // slots of tape scored for entry (45 was stale on this dev window)
   minNetSol: 1.1, // net buy SOL inside the window
   minBuys: 4,
   minBuyers: 4,
@@ -27,24 +28,24 @@ const P = {
   minRqSol: 2.5,
   maxRqSol: 70,
   minAge: 220, // slots since create; fresh curves are mostly bundled dumps
-  stakeSol: 1.7, // total per position
-  initialSol: 0.12,
-  addSol: 0.28,
+  stakeSol: 0.5, // total per position (bigger stakes bled curve fees/slippage on dev)
+  initialSol: 0.06,
+  addSol: 0.095,
   addStep: 0.015, // price must be this far above last buy decision price
   minBuySol: 0.012,
   buySlipBps: 1400,
-  stopLoss: 0.13,
-  trailArm: 0.12,
-  trail: 0.11,
-  partialAt: 0.35, // bank half the position here, once
-  takeProfit: 0.6, // bank a strong runner outright; slots recycle
+  stopLoss: 0.2,
+  trailArm: 0.15,
+  trail: 0.14,
+  partialAt: 0.25, // bank half the position here, once (dev: turned PnL positive)
+  takeProfit: 1.2, // bank a strong runner outright; slots recycle
   fadeWindow: 18,
   fadeNetSol: 0.9,
-  maxHold: 750, // slots (~4 min); longer only while well up
+  maxHold: 1200, // slots (~8 min); longer only while well up
   holdIfUp: 0.25,
   cooldown: 120,
   maxEntries: 3,
-  maxExposureSol: 7.2,
+  maxExposureSol: 3.0,
   targetFills: 270,
   targetCoins: 32,
   paceSecs: 4 * 3600,
